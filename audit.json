@@ -1,0 +1,85 @@
+{
+  "status": "PASS",
+  "checks": [
+    "prior convexity threshold algebra",
+    "SOS dual solve",
+    "SOS versus exact root isolation",
+    "65-digit original objective and 3/4 constant",
+    "65-digit AM-GM balance",
+    "rank-one determinant normalization",
+    "rank-one numerator normalization",
+    "SOS dual solve",
+    "SOS versus exact root isolation",
+    "65-digit original objective and 3/4 constant",
+    "65-digit AM-GM balance",
+    "rank-one determinant normalization",
+    "rank-one numerator normalization",
+    "SOS dual solve",
+    "SOS versus exact root isolation",
+    "65-digit original objective and 3/4 constant",
+    "65-digit AM-GM balance",
+    "rank-one determinant normalization",
+    "rank-one numerator normalization",
+    "sharp spectral endpoint 1",
+    "sharp spectral endpoint 9",
+    "exact two-block power witness (8, 4, 2)",
+    "power inequality from determinants",
+    "exact two-block power witness (8, 1, 1)",
+    "power inequality from determinants",
+    "exact two-block power witness (0, 0, 0)",
+    "power inequality from determinants",
+    "reject wrong power direction",
+    "swap A,B and invert parameter",
+    "b scaling exponent two in M",
+    "swap A,B and invert parameter",
+    "b scaling exponent two in M",
+    "swap A,B and invert parameter",
+    "b scaling exponent two in M",
+    "b scaling exponent 4/3 in V"
+  ],
+  "failures": [],
+  "SOS_cases": [
+    {
+      "D": "2*t**2 + 7",
+      "N": "9*t",
+      "interval": [
+        "7/9",
+        "9/2"
+      ],
+      "t": "1.87082869338697069279187436615827465087800990388936347315187273366001757815",
+      "M": "1.2026755886059097310804906639588908469930063667860193755976324716",
+      "SOS_gamma": 1.2026755889771588,
+      "SOS_status": "optimal",
+      "SOS_minimum_eigenvalue": 4.647744411556687e-10,
+      "SOS_maximum_coefficient_residual": 7.993605777301127e-14
+    },
+    {
+      "D": "t**4 + 82*t**2 + 81",
+      "N": "10*t**3 + 90*t",
+      "interval": [
+        "81/163",
+        "83"
+      ],
+      "t": "1.35424868893540940949838424636073957428974081691754981963166554079893116020",
+      "M": "0.62500000000000000000000000000000000000000000000000000000000000000",
+      "SOS_gamma": 0.6250000010455453,
+      "SOS_status": "optimal_inaccurate",
+      "SOS_minimum_eigenvalue": -3.7167887567626104e-11,
+      "SOS_maximum_coefficient_residual": 2.753353101070388e-13
+    },
+    {
+      "D": "5*t**4 + 18*t**2 + 7",
+      "N": "18*t**3 + 8*t",
+      "interval": [
+        "7/25",
+        "23/5"
+      ],
+      "t": "1.77585652314828544259534199853163715632209446416936654733873123387810395022",
+      "M": "1.0134021224504907822919128413779827904861260462866322810051574491",
+      "SOS_gamma": 1.0134021224536178,
+      "SOS_status": "optimal",
+      "SOS_minimum_eigenvalue": 1.2771728119531645e-13,
+      "SOS_maximum_coefficient_residual": 3.552713678800501e-15
+    }
+  ]
+}

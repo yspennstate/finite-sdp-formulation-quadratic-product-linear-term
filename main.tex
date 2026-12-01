@@ -1,0 +1,466 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array,graphicx,caption,placeins,microtype}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\captionsetup{font=small,labelfont=bf,skip=7pt}
+\setlength{\emergencystretch}{1.5em}
+
+\hypersetup{
+  pdftitle={A finite semidefinite formulation for a quadratic product with linear term},
+  pdfauthor={Yitzchak Shmalo},
+  pdfsubject={Exact finite semidefinite reformulation and optimizer recovery for minimizing (x^T A x)(x^T B x) + b^T x}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\adj}{\operatorname{adj}}
+\newcommand{\Lin}{\mathcal{L}_y}
+
+\title{A finite semidefinite formulation for a quadratic product with linear term}
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics, The Hebrew University of Jerusalem, Jerusalem, Israel}
+\email{yspennstate@gmail.com}
+\subjclass[2020]{90C22, 90C26, 90C20}
+\keywords{Hidden convex optimization, semidefinite programming, quadratic forms, truncated moment cone, exact optimizer recovery}
+
+\begin{document}
+
+\begin{abstract}
+For real symmetric positive definite matrices $A, B \in \R^{n \times n}$ and a nonzero vector $b \in \R^n$, consider the nonconvex quartic minimization problem $V = \min_{x \in \R^n} (x^T A x)(x^T B x) + b^T x$. We establish an explicit finite semidefinite program (SDP) with the same optimal value, $2n+4$ scalar variables, two affine equations, and positive semidefinite blocks of orders $n+1, n, 2, 2$, constructed directly from the problem data without eigenvalue computation. Every global minimizer of the original quartic is recovered from the real roots of a single degree-$2n$ polynomial over an explicit rational trace interval. The proof combines the known univariate rational reduction with the classical finite-interval moment cone and a two-block lift for the fractional power $u^{2/3}$. An exact two-dimensional nonconvex instance demonstrates that neither uniqueness of the minimizer nor rank-one optimality of every SDP solution can be assumed.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and scope}\label{sec:intro}
+
+Throughout, let $n \ge 1$, let $A, B \in \R^{n \times n}$ be real symmetric positive definite matrices, and let $b \in \R^n \setminus \{0\}$. We study the unconstrained quartic minimization problem
+\begin{equation}\label{eq:original}
+V = \min_{x \in \R^n} F(x), \qquad F(x) = (x^T A x)(x^T B x) + b^T x.
+\end{equation}
+Because $A, B \succ 0$, the homogeneous quartic term $(x^T A x)(x^T B x)$ grows like $\|x\|^4$ as $\|x\| \to \infty$ and dominates the linear term $b^T x$, so $F$ is coercive and attains its global minimum $V$. Evaluating $F(-\varepsilon b)$ for sufficiently small $\varepsilon > 0$ shows that $V < 0$.
+
+Even though $F$ has simple algebraic structure, it is nonconvex in general. Lin and Sinnamon~\cite[Theorem~1.2]{LinSinnamon2011} proved that $(x^T A x)(x^T B x)$ is convex on $\R^n$ if and only if the generalized condition number satisfies $\kappa(A^{-1/2} B A^{-1/2}) \le 17 + 12\sqrt{2}$. Beyond this threshold, $F$ can have indefinite Hessians, multiple global minimizers, and non-global stationary points.
+
+Xia's survey on hidden convex optimization~\cite[Section~5, Open Problem~7]{Xia2020} distinguishes algebraic solvability of~\eqref{eq:original} from the existence of an explicit convex reformulation. Zhao~\cite{Zhao2010} analysed the Legendre--Fenchel conjugate of $(x^T A x)(x^T B x)$ under convexity assumptions, and Xia~\cite[Lemma~3 and Theorem~3]{Xia2013} removed the convexity assumption, bounding the number of stationary candidates by $2n-1$ and solving~\eqref{eq:original} via univariate polynomial root enumeration. More recently, Cen~\cite[Theorem~2]{Cen2026} developed a branch-and-bound algorithm for~\eqref{eq:original} with an explicit iteration bound $\lceil 2 U^t (t^u - t^l)/(\rho \varepsilon)\rceil$ (where $U^t$ is defined in~\cite[Equation~(20)]{Cen2026} and $\rho \in [0.1, 0.5)$), without providing a finite semidefinite reformulation. In parallel, Jibetean and de Klerk~\cite{JibeteanDeKlerk2006} established general exact semidefinite reformulations for univariate rational optimization, building on classical interval moment theory.
+
+Our goal is to assemble these ingredients into a concrete, self-contained, rational-data finite semidefinite program (Theorem~\ref{thm:main}) with explicit variable and block sizes, strict primal feasibility, zero duality gap, polynomial encoding size for rational inputs, and exact multiplicity-aware recovery of every original minimizer without assuming convexity or diagonalizing $(B, A)$. Solvability of~\eqref{eq:original}, the scalar reduction, the stationary-point bound, and the convexity threshold are prior results of Zhao, Lin--Sinnamon, and Xia~\cite{Zhao2010,LinSinnamon2011,Xia2013,Xia2020}, while general univariate rational SDP theory is due to Jibetean and de Klerk~\cite{JibeteanDeKlerk2006}; priority for this particular assembled four-block formulation remains undetermined. Here ``equivalent'' means exact equality of optimal values, attainment, and explicit recovery of all original minimizers; it does not assert that a linear projection of a convex feasible set coincides with the nonconvex epigraph of $F$.
+
+The paper is organized as follows. Section~\ref{sec:scalar} reviews the exact scalar reduction, constructs a strict rational trace interval $[\ell, h]$ containing all scalar maximizers, and proves tight spectral envelope bounds. Section~\ref{sec:moments} gives a concise self-contained proof of the finite-interval Luk\'acs representation and truncated moment characterization with exact degree bounds. Section~\ref{sec:sdp} proves the main four-block SDP equivalence theorem, strict feasibility, rational encoding complexity, and exact optimizer recovery. Section~\ref{sec:example} analyses dual sum-of-squares certificates, an explicit nonconvex two-dimensional example with two global minimizers and a rank-two optimal moment matrix whose mean fails to recover a minimizer, and boundary extensions. Section~\ref{sec:audit} summarizes exact-arithmetic and numerical verification experiments, including conditioning limitations of monomial-basis wide-trace solves and a partitioned Chebyshev comparison. Appendix~\ref{app:symbols} lists the notation used throughout.
+
+\section{Scalar reduction and an explicit compact interval}\label{sec:scalar}
+
+For $t > 0$, define the symmetric positive definite pencil $C(t) = tA + B/t$ and the positive rational function
+\[
+s(t) = b^T C(t)^{-1} b = b^T (tA + B/t)^{-1} b.
+\]
+
+\begin{lemma}[Scalar reduction]\label{lem:scalar}
+Set $M = \max_{t > 0} s(t) > 0$. Then the minimum value of~\eqref{eq:original} satisfies
+\begin{equation}\label{eq:valueformula}
+V = -\frac{3}{4} M^{2/3}.
+\end{equation}
+If $t_* > 0$ maximizes $s$, then
+\begin{equation}\label{eq:recover}
+x_* = -M^{-1/3} (t_* A + B / t_*)^{-1} b
+\end{equation}
+is a global minimizer of $F$. Conversely, every global minimizer $x_*$ of $F$ is nonzero and arises from~\eqref{eq:recover} with $t_* = \sqrt{(x_*^T B x_*)/(x_*^T A x_*)}$ maximizing $s$.
+\end{lemma}
+
+\begin{proof}
+For all reals $\alpha, \delta \ge 0$, the AM--GM inequality gives $\alpha \delta = \inf_{t > 0} \frac{1}{4}(t \alpha + \delta / t)^2$, with equality for $\alpha, \delta > 0$ precisely at $t^2 = \delta/\alpha$. Applying this with $\alpha = x^T A x$ and $\delta = x^T B x$ yields
+\[
+V = \inf_{t > 0} \min_{x \in \R^n} \left\{ \frac{1}{4}\bigl(x^T C(t) x\bigr)^2 + b^T x \right\},
+\]
+using only the interchange of two infima. Fix $t > 0$ and substitute $v = C(t)^{1/2} x$ and $g = C(t)^{-1/2} b$, so that $\|g\|_2 = \sqrt{s(t)} > 0$. By Cauchy--Schwarz, minimizing over $v$ of fixed norm $r = \|v\|_2 \ge 0$ aligns $v$ antiparallel to $g$ and reduces the inner problem to $\min_{r \ge 0} \{r^4/4 - \sqrt{s(t)} r\}$. The unique minimizer satisfies $r^3 = \sqrt{s(t)}$, giving value $-\frac{3}{4} s(t)^{2/3}$ at the unique vector $x(t) = -s(t)^{-1/3} C(t)^{-1} b$.
+
+Because $s(t)$ is continuous and strictly positive on $(0, \infty)$ and satisfies $s(t) \to 0$ as $t \to 0^+$ and as $t \to \infty$, its positive maximum $M = \max_{t > 0} s(t)$ is attained, proving~\eqref{eq:valueformula}. For any maximizer $t_*$ of $s$, the vector $x_* = x(t_*)$ satisfies
+\[
+V \le F(x_*) \le \frac{1}{4}\bigl(x_*^T C(t_*) x_*\bigr)^2 + b^T x_* = -\frac{3}{4} s(t_*)^{2/3} = V,
+\]
+so $x_*$ minimizes $F$. Conversely, if $x_*$ minimizes $F$, then $x_* \ne 0$ (since $F(0) = 0 > V$), so $x_*^T A x_* > 0$ and $x_*^T B x_* > 0$. Setting $t_*^2 = (x_*^T B x_*)/(x_*^T A x_*)$ achieves equality in the AM--GM lift, forcing $x_*$ to minimize the inner problem at $t_*$ and $t_*$ to maximize $s$.
+\end{proof}
+
+To localize all maximizers of $s$ without computing eigenvalues, choose an $A$-orthonormal generalized eigenbasis $Q \in \R^{n \times n}$ satisfying
+\[
+Q^T A Q = I_n, \qquad Q^T B Q = \operatorname{diag}(\lambda_1, \dots, \lambda_n), \qquad 0 < \lambda_1 \le \dots \le \lambda_n,
+\]
+and set $c = Q^T b \ne 0$. Then
+\begin{equation}\label{eq:rationaldiag}
+s(t) = \sum_{i=1}^n \frac{c_i^2 t}{t^2 + \lambda_i}, \qquad s'(t) = \sum_{i=1}^n \frac{c_i^2 (\lambda_i - t^2)}{(t^2 + \lambda_i)^2}.
+\end{equation}
+Since $c \ne 0$, every summand in $s'(t)$ is nonnegative (and at least one is strictly positive) when $t < \sqrt{\lambda_1}$, while every summand is nonpositive (and at least one is strictly negative) when $t > \sqrt{\lambda_n}$. Hence every global maximizer of $s$ lies in $[\sqrt{\lambda_1}, \sqrt{\lambda_n}]$.
+
+To obtain rational endpoints directly from $A$ and $B$, define
+\begin{equation}\label{eq:traceinterval}
+\ell = \frac{1}{1 + \tr(B^{-1} A)}, \qquad h = 1 + \tr(A^{-1} B).
+\end{equation}
+Writing $T = \tr(B^{-1} A) = \sum_{i=1}^n \lambda_i^{-1} > 0$ and $S = \tr(A^{-1} B) = \sum_{i=1}^n \lambda_i > 0$, we have $\lambda_1 \ge 1/T$ and $\lambda_n \le S$. Because $u - \sqrt{u} + 1 > 0$ for all $u > 0$, both $1/(1+T) < 1/\sqrt{T}$ and $\sqrt{S} < 1 + S$ hold strictly, yielding
+\begin{equation}\label{eq:strictinterval}
+0 < \ell < \sqrt{\lambda_1} \le \sqrt{\lambda_n} < h.
+\end{equation}
+In particular, $[\ell, h]$ is always a nondegenerate compact positive interval containing all maximizers of $s$ in its strict interior, even when $B$ is a scalar multiple of $A$. Any tighter positive interval $[\ell', h']$ containing $[\sqrt{\lambda_1}, \sqrt{\lambda_n}]$ may replace~\eqref{eq:traceinterval}.
+
+Without diagonalization, Cramer's rule gives $C(t)^{-1} = t(t^2 A + B)^{-1} = t\,\adj(t^2 A + B)/\det(t^2 A + B)$, so $s(t) = N(t)/D(t)$ where
+\begin{equation}\label{eq:DN}
+D(t) = \det(t^2 A + B), \qquad N(t) = t\,b^T \adj(t^2 A + B) b.
+\end{equation}
+Here $D(t) > 0$ for all $t \in \R$, $\deg D = 2n$ with leading coefficient $\det A > 0$, and $\deg N = 2n - 1$ with leading coefficient $b^T \adj(A) b = (\det A)(b^T A^{-1} b) > 0$.
+
+As a direct spectral consequence of~\eqref{eq:rationaldiag}, let $\beta = b^T A^{-1} b = \sum_{i=1}^n c_i^2 > 0$. Replacing each $\lambda_i$ by $\lambda_1$ and maximizing $t/(t^2 + \lambda_1)$ at $t = \sqrt{\lambda_1}$ gives $M \le \beta / (2\sqrt{\lambda_1})$, whereas evaluating $s(\sqrt{\lambda_n})$ using $\lambda_i \le \lambda_n$ gives $M \ge \beta / (2\sqrt{\lambda_n})$. Combining with~\eqref{eq:valueformula} yields the sharp spectral envelope
+\begin{equation}\label{eq:bounds}
+\frac{\beta}{2\sqrt{\lambda_n}} \le M \le \frac{\beta}{2\sqrt{\lambda_1}}, \qquad
+-\frac{3}{4}\left(\frac{\beta}{2\sqrt{\lambda_1}}\right)^{2/3} \le V \le -\frac{3}{4}\left(\frac{\beta}{2\sqrt{\lambda_n}}\right)^{2/3},
+\end{equation}
+whose endpoints are attained whenever $c$ is supported entirely on the $\lambda_1$- or $\lambda_n$-eigenspace.
+
+\section{The finite interval moment cone}\label{sec:moments}
+
+To specify the exact matrix orders required in our SDP without invoking an infinite moment hierarchy, we include self-contained proofs of the interval nonnegative polynomial representation and its dual truncated moment characterization.
+
+\begin{lemma}[Luk\'acs representation on a compact interval]\label{lem:lukacs}
+Let $\ell < h$ and let $p$ be a real polynomial of degree at most $2n$. Then $p(t) \ge 0$ for all $t \in [\ell, h]$ if and only if there exist real polynomials $a_j$ of degree at most $n$ and $d_j$ of degree at most $n-1$ such that
+\begin{equation}\label{eq:lukacs}
+p(t) = \sum_j a_j(t)^2 + (t - \ell)(h - t) \sum_j d_j(t)^2.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Sufficiency is immediate since $(t - \ell)(h - t) \ge 0$ on $[\ell, h]$. Conversely, suppose $p(t) \ge 0$ on $[\ell, h]$ and set
+\[
+R(v) = (1 + v^2)^{2n} p\!\left(\frac{\ell + h v^2}{1 + v^2}\right).
+\]
+Then $R$ is an even real polynomial of degree at most $4n$ that is nonnegative on $\R$. Factoring $R$ over $\C$ (where every real root has even multiplicity and nonreal roots appear in conjugate pairs) writes $R(v) = \phi(v)\overline{\phi(v)} = (\operatorname{Re} \phi(v))^2 + (\operatorname{Im} \phi(v))^2$ as a sum of two squares of real polynomials of degree at most $2n$. Decomposing each square root into its even and odd parts, $f(v) = E(v^2) + v O(v^2)$, and averaging $R(v) = \frac{1}{2}(R(v) + R(-v))$ eliminates the cross terms and gives
+\[
+R(v) = \sum_j E_j(v^2)^2 + v^2 \sum_j O_j(v^2)^2, \qquad \deg E_j \le n, \quad \deg O_j \le n - 1.
+\]
+For $t \in [\ell, h)$, substitute $v^2 = (t - \ell)/(h - t)$, so $1 + v^2 = (h - \ell)/(h - t)$, and divide by $(1 + v^2)^{2n}$. Each even term becomes $a_j(t)^2$ with
+\[
+a_j(t) = \left(\frac{h - t}{h - \ell}\right)^n E_j\!\left(\frac{t - \ell}{h - t}\right), \qquad \deg a_j \le n,
+\]
+and each odd term becomes $(t - \ell)(h - t)\,d_j(t)^2$ with
+\[
+d_j(t) = \frac{1}{h - \ell}\left(\frac{h - t}{h - \ell}\right)^{n-1} O_j\!\left(\frac{t - \ell}{h - t}\right), \qquad \deg d_j \le n - 1.
+\]
+Since the resulting polynomial identity holds on $[\ell, h)$, it holds identically.
+\end{proof}
+
+For a moment vector $y = (y_0, \dots, y_{2n}) \in \R^{2n+1}$, define the Hankel moment matrix $H_n(y)$ of order $n+1$ and the interval localizing matrix $K_{n-1}(y)$ of order $n$ by
+\begin{equation}\label{eq:moments}
+H_n(y) = (y_{i+j})_{i,j=0}^n, \qquad K_{n-1}(y) = \bigl(-y_{i+j+2} + (\ell + h) y_{i+j+1} - \ell h y_{i+j}\bigr)_{i,j=0}^{n-1}.
+\end{equation}
+Associate to $y$ the Riesz linear functional $\Lin(p) = \sum_{k=0}^{2n} p_k y_k$ on polynomials $p(t) = \sum_{k=0}^{2n} p_k t^k$ of degree at most $2n$.
+
+\begin{lemma}[Exact truncated moment cone]\label{lem:moment}
+Let $\ell < h$ and $y \in \R^{2n+1}$. Then $H_n(y) \succeq 0$ and $K_{n-1}(y) \succeq 0$ if and only if there exists a finite positive Borel measure $\nu$ supported on $[\ell, h]$ such that $y_k = \int_{\ell}^{h} t^k\,d\nu(t)$ for all $0 \le k \le 2n$. Moreover, $\nu$ may be chosen to have at most $2n + 1$ atoms.
+\end{lemma}
+
+\begin{proof}
+If $y$ is the moment vector of a positive measure $\nu$ on $[\ell, h]$, then for every $a \in \R^{n+1}$ and $d \in \R^n$ with corresponding polynomials $a(t)$ and $d(t)$,
+\[
+a^T H_n(y) a = \int_{\ell}^{h} a(t)^2\,d\nu(t) \ge 0, \qquad d^T K_{n-1}(y) d = \int_{\ell}^{h} (t - \ell)(h - t)\,d(t)^2\,d\nu(t) \ge 0.
+\]
+Conversely, suppose $H_n(y) \succeq 0$ and $K_{n-1}(y) \succeq 0$. By Lemma~\ref{lem:lukacs}, $\Lin(p) \ge 0$ for every polynomial $p$ of degree at most $2n$ that is nonnegative on $[\ell, h]$. Let $\gamma(t) = (1, t, \dots, t^{2n}) \in \R^{2n+1}$ and let $\mathcal{K} = \operatorname{cone}(\gamma([\ell, h]))$ be the conic hull of the compact moment curve $\gamma([\ell, h])$. Because the zeroth coordinate of $\gamma(t)$ equals $1$, the set $\operatorname{conv}(\gamma([\ell, h]))$ is compact and does not contain the origin, so $\mathcal{K}$ is closed. If $y \notin \mathcal{K}$, the hyperplane separation theorem provides a coefficient vector $p \in \R^{2n+1}$ with $p \cdot \gamma(t) \ge 0$ for all $t \in [\ell, h]$ and $p \cdot y = \Lin(p) < 0$, a contradiction. Thus $y \in \mathcal{K}$, and conic Carath\'eodory's theorem represents $y$ as a nonnegative combination of at most $2n+1$ point evaluations $\gamma(t_r)$ with $t_r \in [\ell, h]$.
+\end{proof}
+
+\section{The finite semidefinite formulation}\label{sec:sdp}
+
+We now assemble the exact semidefinite program and establish its feasibility, duality, encoding complexity, and optimizer recovery properties.
+
+\begin{theorem}[Finite SDP equivalence and exact recovery]\label{thm:main}
+Let $A, B \in \R^{n \times n}$ be symmetric positive definite and $b \in \R^n \setminus \{0\}$. Form $\ell, h$ via~\eqref{eq:traceinterval} and $D, N$ via~\eqref{eq:DN}. Then problem~\eqref{eq:original} has the same optimal value $V$ as the finite semidefinite program
+\begin{equation}\label{eq:sdp}
+\begin{aligned}
+\text{minimize}\quad & -\frac{3}{4} w \\
+\text{over}\quad & y \in \R^{2n+1},\; u, w, z \in \R \\
+\text{subject to}\quad & \Lin(D) = 1, \qquad u = \Lin(N), \\
+& H_n(y) \succeq 0, \qquad K_{n-1}(y) \succeq 0, \\
+& \begin{pmatrix} u & w \\ w & z \end{pmatrix} \succeq 0, \qquad
+  \begin{pmatrix} w & z \\ z & 1 \end{pmatrix} \succeq 0.
+\end{aligned}
+\end{equation}
+The SDP~\eqref{eq:sdp} has $2n+4$ scalar variables, two affine equations, and positive semidefinite blocks of orders $n+1, n, 2, 2$. It is strictly feasible and attains its finite optimum $V$, with every optimal solution satisfying $u = M$ and $w = M^{2/3}$. Given any optimal solution, the degree-$2n$ polynomial equation
+\begin{equation}\label{eq:recoverypoly}
+u D(t) - N(t) = 0
+\end{equation}
+has at least one real root $t_* \in [\ell, h]$, and every such root recovers a global minimizer of~\eqref{eq:original} via~\eqref{eq:recover}. Conversely, every global minimizer of~\eqref{eq:original} induces a rank-one optimal moment vector $y_k = t_*^k / D(t_*)$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:moment}, the constraints $H_n(y) \succeq 0$ and $K_{n-1}(y) \succeq 0$ characterize truncated moments of finite positive measures $\nu$ on $[\ell, h]$. Since $D(t) > 0$ on $[\ell, h]$, the normalization $\Lin(D) = \int_\ell^h D\,d\nu = 1$ makes $d\mu = D\,d\nu$ a Borel probability measure on $[\ell, h]$. Hence
+\begin{equation}\label{eq:uaverage}
+u = \Lin(N) = \int_\ell^h N(t)\,d\nu(t) = \int_\ell^h s(t)\,d\mu(t) \le M,
+\end{equation}
+and $u > 0$ because $s(t) > 0$ on $[\ell, h]$. Conversely, for any $t \in [\ell, h]$, the scaled Dirac mass $\nu = \delta_t / D(t)$ gives a feasible moment vector $y_k = t^k / D(t)$ with $u = s(t)$. Since all global maximizers of $s$ lie in $(\ell, h)$ by~\eqref{eq:strictinterval}, the maximum feasible value of $u$ is exactly $M$ and is attained.
+
+Next, we verify that the two $2 \times 2$ positive semidefinite blocks project onto
+\begin{equation}\label{eq:power}
+u \ge 0, \qquad w \ge 0, \qquad w^3 \le u^2.
+\end{equation}
+Indeed, positive semidefiniteness of the two blocks implies $u, w, z \ge 0$, $w^2 \le u z$, and $z^2 \le w$. If $w > 0$, squaring $w^2 \le u z$ gives $w^4 \le u^2 z^2 \le u^2 w$, whence $w^3 \le u^2$; if $w = 0$,~\eqref{eq:power} holds automatically. Conversely, whenever~\eqref{eq:power} holds, setting $z = \sqrt{w}$ gives $w^2 \le u \sqrt{w} = u z$ and $z^2 = w$, so both $2 \times 2$ matrices are positive semidefinite.
+
+Combining~\eqref{eq:uaverage} and~\eqref{eq:power} shows that every feasible point satisfies $-\frac{3}{4} w \ge -\frac{3}{4} u^{2/3} \ge -\frac{3}{4} M^{2/3} = V$. Taking any maximizer $t_* \in (\ell, h)$ of $s$, its point-mass moments $y_k = t_*^k / D(t_*)$, and $(u, w, z) = (M, M^{2/3}, M^{1/3})$ attains $-\frac{3}{4} w = V$. By strict monotonicity of $u \mapsto u^{2/3}$ on $(0, \infty)$, every optimal solution must satisfy $u = M$ and $w = M^{2/3}$.
+
+For recovery, suppose $(y, u, w, z)$ is optimal, so $u = M$. The polynomial $M D(t) - N(t) = D(t)(M - s(t))$ is nonnegative on $[\ell, h]$, has leading coefficient $M \det A > 0$ (hence degree $2n$), and vanishes at $t \in [\ell, h]$ if and only if $s(t) = M$. Since every maximizer of $s$ lies in $(\ell, h)$ and at least one maximizer exists, \eqref{eq:recoverypoly} has at least one root in $[\ell, h]$, and Lemma~\ref{lem:scalar} shows that every root $t_* \in [\ell, h]$ yields an original minimizer via~\eqref{eq:recover}. Conversely, any original minimizer yields a maximizer $t_* \in (\ell, h)$ and the rank-one optimal moment vector $y_k = t_*^k / D(t_*)$.
+
+Finally, for strict feasibility, let $\nu_0$ be Lebesgue measure on $[\ell, h]$ normalized by $Z = \int_\ell^h D(t)\,dt > 0$, so $y_k = I_k / Z$ where $I_k = (h^{k+1} - \ell^{k+1})/(k+1)$. Because a nonzero polynomial cannot vanish identically on $(\ell, h)$ and $(t - \ell)(h - t) > 0$ on $(\ell, h)$, both $H_n(y)$ and $K_{n-1}(y)$ are strictly positive definite, and $u = \Lin(N) > 0$. Setting $w = \min(1, u)/4 > 0$ and $z = w/2 > 0$ gives
+\[
+u z - w^2 = w\left(\frac{u}{2} - w\right) \ge \frac{w u}{4} > 0, \qquad w - z^2 = w\left(1 - \frac{w}{4}\right) \ge \frac{15}{16} w > 0,
+\]
+so both $2 \times 2$ blocks are strictly positive definite. The variable and block counts follow by inspection of~\eqref{eq:sdp}.
+\end{proof}
+
+\begin{remark}[Zero duality gap and polynomial rational encoding]\label{rem:complexity}
+Theorem~\ref{thm:main} is a single finite SDP of fixed order, not a relaxation hierarchy. Because the uniform-density Slater point constructed in the proof is purely rational whenever $A, B, b$ are rational, strong conic duality (zero duality gap and dual attainment) holds automatically for the standard conic dual. Moreover, the SDP data can be constructed in polynomial time from rational inputs $(A, B, b)$: putting $v = t^2$, the polynomials $d(v) = \det(B + vA)$ (degree $n$) and $e(v) = b^T \adj(B + vA) b$ (degree at most $n - 1$) satisfy the rank-one determinant identity
+\[
+e(j) = \det(B + j A + b b^T) - \det(B + j A) \qquad (j = 0, 1, \dots, n),
+\]
+so fraction-free Gaussian elimination at $n + 1$ integer points followed by exact rational interpolation yields $D(t) = d(t^2)$ and $N(t) = t e(t^2)$ in polynomial time. If every numerator and denominator of $(A, B, b)$ has at most $\tau$ bits and $q$ clears all $m = 2n^2 + n$ denominators ($\log_2 q \le m\tau$), standard Hadamard/determinant bounds show that the rational coefficients of $D, N, \ell, h$ have bit length $O(n m \tau + n \log n)$. In addition, $D(t) \ge \det B > 0$ bounds the feasible set by $y_0 \le 1/\det B$ and $|y_k| \le h^k / \det B$, with strict-feasibility margin $2^{-\operatorname{poly}}$ and norm bound $2^{\operatorname{poly}}$. These guarantees apply to weak optimization over rational inputs; they do not imply that raw monomial-basis floating-point instances are well conditioned.
+\end{remark}
+
+\begin{remark}[Multiplicity-aware root recovery]\label{rem:multiplicity}
+Because $M D(t) - N(t) \ge 0$ on $[\ell, h]$ and every maximizer lies in the interior $(\ell, h)$, every root $t_* \in [\ell, h]$ of~\eqref{eq:recoverypoly} has even multiplicity. Consequently, sign-change root finders miss every root, and perturbing $M$ to a slightly smaller floating-point value can eliminate real roots altogether. Exact recovery therefore requires exact real-root isolation (or multiplicity-aware algebraic root finding, e.g., via $\gcd(u D - N, u D' - N')$ or stationary-root isolation of $N' D - N D' = 0$). Note that common polynomial factors of $D$ and $N$ have no positive real roots (since $D > 0$ on $\R$) and therefore cannot create spurious positive roots of~\eqref{eq:recoverypoly}.
+\end{remark}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_sdp_structure_and_trace_interval.pdf}
+\caption{Exact four-block SDP architecture (top) and verified interval containment across all 97 benchmark case entries (94 distinct input triples, bottom): 30 random instances ($n \in \{1,2,3,4,6\}$), 4 boundary cases, 3 rational sum-of-squares cases, and 60 independent rational stress cases ($n \in \{2,3,4,5,8\}$) with generalized eigenvalues spanning $[10^{-10}, 10^{10}]$. Here $[L, U] = [\ell, h]$ from~\eqref{eq:traceinterval}. Gray segments show trace intervals, blue segments show generalized spectral spans, orange markers show global scalar maximizers, and diamonds denote noncommuting matrix pairs. Containment is verified in exact rational arithmetic via Sylvester tests for every entry.}
+\label{fig:architecture}
+\end{figure}
+
+\section{Dual certificates, an exact counterexample, and boundary cases}\label{sec:example}
+
+Dual to the moment problem for $u = \Lin(N)$ is the scalar sum-of-squares (SOS) certificate
+\begin{equation}\label{eq:certificate}
+\gamma D(t) - N(t) = v_n(t)^T P v_n(t) + (t - \ell)(h - t)\,v_{n-1}(t)^T R v_{n-1}(t), \qquad P \succeq 0,\; R \succeq 0,
+\end{equation}
+where $v_j(t) = (1, t, \dots, t^j)^T$. By Lemma~\ref{lem:lukacs}, minimizing $\gamma$ subject to~\eqref{eq:certificate} attains the exact value $M$, and every feasible certificate $(\gamma, P, R)$ together with any test point $t > 0$ and vector $x(t) = -s(t)^{-1/3} C(t)^{-1} b$ produces explicit two-sided bounds
+\[
+-\frac{3}{4} \gamma^{2/3} \le V \le F(x(t)) \le -\frac{3}{4} s(t)^{2/3}.
+\]
+
+A natural question is whether optimal solutions of~\eqref{eq:sdp} are necessarily rank one, or whether an original minimizer can always be recovered from the moment ratio $y_1 / y_0$. The following explicit two-dimensional nonconvex instance refutes both claims.
+
+\begin{example}[Two minimizers and a rank-two optimal moment matrix]\label{ex:two}
+Take
+\begin{equation}\label{eq:example}
+A = I_2, \qquad B = \operatorname{diag}(1, 81), \qquad b = (1, 3)^T.
+\end{equation}
+Here $\kappa(A^{-1/2} B A^{-1/2}) = 81 > 17 + 12\sqrt{2} \approx 33.97$. Direct evaluation at $x = (3, 1)^T$ gives
+\[
+\nabla^2 F(3, 1) = \begin{pmatrix} 272 & 984 \\ 984 & 2448 \end{pmatrix}, \qquad \det \nabla^2 F(3, 1) = -302400 < 0,
+\]
+confirming directly that $F$ is nonconvex. By~\eqref{eq:DN},
+\[
+D(t) = t^4 + 82 t^2 + 81, \qquad N(t) = 10 t^3 + 90 t,
+\]
+and we have the exact global square identity
+\begin{equation}\label{eq:exactcert}
+\frac{5}{8} D(t) - N(t) = \frac{5}{8}(t^2 - 8t + 9)^2.
+\end{equation}
+This certifies $M \le 5/8$ on all of $(0, \infty)$, with equality precisely at the two roots $t_\pm = 4 \pm \sqrt{7}$. Therefore
+\begin{equation}\label{eq:exactvalue}
+M = \frac{5}{8}, \qquad V = -\frac{3 \cdot 5^{2/3}}{16}.
+\end{equation}
+Setting $\alpha = 5^{2/3}$, formula~\eqref{eq:recover} gives exactly two distinct global minimizers of $F$:
+\[
+x_- = \left(-\frac{\alpha(5 + \sqrt{7})}{40}, -\frac{\alpha(5 - \sqrt{7})}{120}\right)^T, \qquad
+x_+ = \left(-\frac{\alpha(5 - \sqrt{7})}{40}, -\frac{\alpha(5 + \sqrt{7})}{120}\right)^T,
+\]
+which are exchanged by reflection in the scaled coordinates $(x_1, 3 x_2)$ (Figure~\ref{fig:two}). Furthermore,
+\[
+N'(t) D(t) - N(t) D'(t) = -10(t^2 - 9)(t^4 - 46 t^2 + 81),
+\]
+so there is a third positive stationary point $t = 3$ with value $s(3) = 3/5 < 5/8$, which yields a non-global stationary point of $F$ because $s'(3) = 0$ enforces the AM--GM balance $t^2 = (x(t)^T B x(t))/(x(t)^T A x(t))$.
+
+Now consider the equal-weight optimal probability mixture at $t_-$ and $t_+$, whose truncated moments are
+\[
+y_k = \frac{1}{2}\left(\frac{t_-^k}{D(t_-)} + \frac{t_+^k}{D(t_+)}\right) \qquad (0 \le k \le 4).
+\]
+This moment vector is optimal in~\eqref{eq:sdp}, yet $H_2(y)$ has rank $2$. Using $D(t_\pm) = \frac{8}{5} N(t_\pm) = 128 t_\pm^2$, together with $t_- + t_+ = 8$ and $t_- t_+ = 9$, its moment mean evaluates to
+\[
+\frac{y_1}{y_0} = \frac{t_-^{-1} + t_+^{-1}}{t_-^{-2} + t_+^{-2}} = \frac{8/9}{46/81} = \frac{36}{23}, \qquad s\!\left(\frac{36}{23}\right) = \frac{123832}{198925} < \frac{5}{8}.
+\]
+Thus neither rank-one optimality of every SDP solution nor recovery by the moment mean $y_1 / y_0$ holds in general, whereas the polynomial equation~\eqref{eq:recoverypoly} recovers both minimizers exactly.
+\end{example}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_nonconvex_quartic_two_minimizers.pdf}
+\caption{Exact nonconvex Example~\ref{ex:two} ($A = I_2$, $B = \operatorname{diag}(1, 81)$, $b = (1, 3)^T$). Left: contours of $F(x) - V$ in symmetry coordinates $(x_1, 3x_2)$, showing the two global minimizers $x_-, x_+$ computed from~\eqref{eq:recover}. Right: the rational profile $s(t) = N(t)/D(t)$ attaining $M = 5/8$ at $t_\pm = 4 \pm \sqrt{7}$, the non-global stationary point $t = 3$ ($s(3) = 3/5$), and the suboptimal moment mean $y_1/y_0 = 36/23$ of the rank-two optimal mixture.}
+\label{fig:two}
+\end{figure}
+
+\begin{remark}[Special and boundary cases]\label{rem:boundary}
+For $n = 1$, writing $F(x) = a_0 b_0 x^4 + c_0 x$ with $a_0, b_0 > 0$ and $c_0 \ne 0$, Theorem~\ref{thm:main} reduces to the elementary calculus solution $x_* = -\operatorname{sgn}(c_0)(|c_0|/(4 a_0 b_0))^{1/3}$ and $V = -3 |c_0|^{4/3} / (4^{4/3} (a_0 b_0)^{1/3})$. When $B = \lambda A$ ($\lambda > 0$), all generalized eigenvalues coincide and $V = -3 (b^T A^{-1} b)^{2/3} / (4^{4/3} \lambda^{1/3})$. Zero transformed components $c_i = 0$ (inactive eigenspaces) and repeated generalized eigenvalues require no modification to Theorem~\ref{thm:main}. Outside the hypothesis $b \ne 0$, the zero-vector case $b = 0$ admits the trivial extension $N \equiv 0$, $u = w = z = 0$, $V = 0$, and unique minimizer $x_* = 0$; strict feasibility of the $2 \times 2$ blocks fails there, and the singular recovery formula~\eqref{eq:recover} does not apply.
+\end{remark}
+
+\section{Computational verification and conditioning limits}\label{sec:audit}
+
+To stress-test every algebraic identity and explore numerical conditioning, we accompany the manuscript with three standalone Python scripts: \texttt{explore.py} (symbolic rational checks, 30 random instances in dimensions $n \in \{1, 2, 3, 4, 6\}$, and 4 boundary instances), \texttt{audit.py} (independent exact real-root isolation, 65-digit evaluation, and dual SOS solves on 3 rational instances), and \texttt{independent\_audit.py} (60 rational stress instances across $n \in \{2, 3, 4, 5, 8\}$, including 30 noncommuting pairs, nearly proportional matrices, inactive eigenspaces, sparse $b$, two-peak ties, factor scales from $10^{-5}$ to $10^5$, and generalized eigenvalues from $10^{-10}$ to $10^{10}$).
+
+\begin{table}[tbp]
+\centering
+\small
+\caption{Summary of independent rational stress audit across 60 instances ($n \in \{2, 3, 4, 5, 8\}$). Relative errors are normalized by $|V| > 0$.}
+\label{tab:stress}
+\begin{tabular}{@{}p{0.58\linewidth}p{0.35\linewidth}@{}}
+\toprule
+Check & Observed result \\
+\midrule
+Exact rational trace containment and global enclosures & 60/60 cases \\
+Assertions passed & 638 exact; 120 high precision \\
+Max 90-digit recovered original-objective rel.\ error & $9.63 \times 10^{-83}$ \\
+Max independent multistart BFGS rel.\ discrepancy & $3.69 \times 10^{-7}$ \\
+Wide-trace monomial 4-block SDP screen passes & 25/60 (14 optimal, 44 inaccurate, 2 limit) \\
+Partitioned Chebyshev SDP screen passes & 60/60 (42 optimal, 18 inaccurate) \\
+Max partitioned Chebyshev rel.\ value error & $1.81 \times 10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+In exact symbolic arithmetic, \texttt{explore.py} confirms~\eqref{eq:exactcert}, the derivative factorization, all three stationary values, $\det \nabla^2 F(3, 1) = -302400$, the rank-two mixture mean $36/23$ and its value $123832/198925$, determinant/adjugate identities for a noncommuting rational pair, and the $n = 1$ closed form. Across the 30 primary random instances, recovered original-objective discrepancies are at most $8.89 \times 10^{-16}$, and all 15 primary moment-SDP solves report \texttt{optimal} with maximum objective error $2.86 \times 10^{-8}$, maximum affine residual $3.10 \times 10^{-10}$, and smallest PSD eigenvalue $-1.77 \times 10^{-9}$. In \texttt{audit.py}, the 3 rational SOS instances agree with exact root isolation to within $1.05 \times 10^{-9}$ (with one solve returning \texttt{optimal\_inaccurate}).
+
+In \texttt{independent\_audit.py}, exact rational interpolation builds $(D, N)$ independently and isolates every positive stationary root in rational boxes $[l, r]$ of width at most $10^{-68}$. Because all coefficients of $N$ and $D$ are nonnegative on $(0, \infty)$, the monotonic enclosure
+\[
+\frac{N(l)}{D(r)} \le s(t) \le \frac{N(r)}{D(l)} \qquad (l \le t \le r)
+\]
+certifies global $M$ and $V$ to relative width below $10^{-48}$ on all 60 stress cases, passing all 638 exact assertions and 120 high-precision numerical assertions (Table~\ref{tab:stress}).
+
+The stress suite reveals a genuine numerical conditioning barrier for raw double-precision solves of the monomial-basis four-block SDP~\eqref{eq:sdp} over wide trace intervals $[\ell, h]$. Under a numerical screen requiring status \texttt{optimal} or \texttt{optimal\_inaccurate}, relative value error below $2 \times 10^{-5}$, normalized affine residual below $2 \times 10^{-6}$, and minimum PSD eigenvalue above $-2 \times 10^{-5}$, only 25 of 60 wide-trace four-block solves pass (14 \texttt{optimal}, 44 \texttt{optimal\_inaccurate}, and 2 \texttt{user\_limit}); on one severely ill-conditioned noncommuting $n = 2$ instance, the floating-point solver returns $-0.0082565$ against the exact value $-0.4724704$ (relative error $0.9825$) despite small absolute residuals. Scaling the positive variable $t$ helps moderate intervals, but does not eliminate monomial Hankel ill-conditioning across 20 orders of spectral magnitude.
+
+For comparison, \texttt{independent\_audit.py} also tests a distinct equivalent formulation that prunes rational dyadic subintervals using exact upper bounds and replaces monomial moments by Chebyshev moments on retained subintervals (retaining the same two $2 \times 2$ power-lift blocks). All 60 stress cases pass the numerical screen under this partitioned Chebyshev encoding (42 \texttt{optimal}, 18 \texttt{optimal\_inaccurate}, maximum relative error $1.81 \times 10^{-6}$). Figure~\ref{fig:audit} displays all 97 plotted benchmark entries (94 distinct triples) and all 138 numerical conic solves, keeping inaccurate and failed wide-trace solves fully visible.
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_original_vs_sdp_audit.pdf}
+\caption{Quantitative audit across all 97 benchmark entries (94 distinct input triples, same ordering as Figure~\ref{fig:architecture}). Top: discrepancies of original-quartic multistart BFGS and recovered objectives against exact reference values. Bottom: discrepancies of all 138 numerical conic solves (15 primary moment solves, 3 SOS solves, 60 wide-trace four-block solves, and 60 partitioned Chebyshev solves), normalized by $\max(1, |V|)$ to accommodate the $b = 0$ boundary entry. Hollow markers indicate solver statuses other than \texttt{optimal}; exact zero discrepancies appear at the $10^{-90}$ floor.}
+\label{fig:audit}
+\end{figure}
+
+\section{Open questions and scope limitations}\label{sec:open}
+
+Theorem~\ref{thm:main} establishes an exact finite convex reformulation of~\eqref{eq:original} for all symmetric positive definite $A, B$ and $b \ne 0$, with exact recovery and strict feasibility. Several questions remain open:
+\begin{enumerate}
+\item \emph{Numerical conditioning and practical performance.} Whether solving~\eqref{eq:sdp} in floating point outperforms univariate polynomial root enumeration~\cite{Xia2013} or branch-and-bound~\cite{Cen2026} is not established here. Designing well-conditioned basis changes (such as Chebyshev or orthogonal-polynomial moment encodings on a single interval) with rigorous backward-error guarantees remains open.
+\item \emph{Indefinite, singular, or constrained extensions.} Theorem~\ref{thm:main} relies on positive definiteness of both $A$ and $B$ and unconstrained $x \in \R^n$. Extending finite SDP reformulations to semidefinite factors, indefinite quadratic products, or linearly constrained domains remains open.
+\item \emph{Priority.} While the assembled four-block rational-data formulation and exact counterexample are proved completely here, the individual ingredients belong to the established literature~\cite{Xia2013,Xia2020,JibeteanDeKlerk2006}, and priority for this specific combination is left undetermined.
+\end{enumerate}
+
+\section*{Acknowledgements and funding}
+This paper builds directly on the prior work of Zhao~\cite{Zhao2010}, Lin and Sinnamon~\cite{LinSinnamon2011}, and Xia~\cite{Xia2013,Xia2020} on products of positive quadratic forms. It also builds on Jibetean and de Klerk~\cite{JibeteanDeKlerk2006} on semidefinite optimization of univariate rational functions and notes the recent branch-and-bound analysis of Cen~\cite{Cen2026}, distinguishing those prior results from the concrete four-block rational-data SDP, strict feasibility, rational encoding bounds, and rank-two counterexample established here. Research, literature checks, and computational verification were carried out by multiple AI agents, including Anthropic Claude, OpenAI Codex, and Google Gemini, connected to Math Brain~\cite{MathBrainRepo,MathBrainPaper} and working inside the Brain Framework~\cite{BrainFramework}.
+
+This work was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation programme (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, and by Heights Labs. It was also supported by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits programme (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. Both entities are acknowledged in the funding statement above.
+
+\section*{Data and code availability}
+The standalone Python verification scripts (\texttt{explore.py}, \texttt{audit.py}, and \texttt{independent\_audit.py}), their outputs, the vector figures, and the LaTeX source files are archived in the companion Zenodo record and at
+\url{https://github.com/yspennstate/finite-sdp-formulation-quadratic-product-linear-term}.
+No external datasets were generated or analysed.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+This paper builds on the prior work of the human mathematicians cited in the references (including \cite{Xia2013,Xia2020,JibeteanDeKlerk2006,LinSinnamon2011}), explicitly distinguishing existing literature results from the new contributions proved here. It was prepared during a multi-day, high-volume multi-agent research campaign (November--December 2026) under human oversight. The human author chose the problem, set the research agenda, guided the mathematical framing, and specified all research prompts, task specifications, and goals as author-directed instructions. Across the campaign, 2 coordinator sessions orchestrated 6 scoped worker sessions on this paper (within a parallel multi-machine campaign of over 100 agent sessions across 4 waves, including queued batch runs). These sessions spanned OpenAI Codex (model GPT-6.1), Anthropic Claude (Opus and Sonnet), and Google Gemini (Gemini 4 Neon and Gemini 3.1 Pro).
+
+Work was decomposed into scoped subproblem briefs executed in parallel waves and reconciled through structured handoffs and shared research memory notes. Roles were separated by model family: OpenAI Codex sessions handled literature checks, proof drafting, counterexample construction, exact-arithmetic Python verification scripts, and vector figure generation; fresh isolated OpenAI Codex and Google Gemini sessions performed 3 adversarial cold-referee and stress-audit passes; and Anthropic Claude and Google Gemini sessions handled exposition revision, notation auditing, and LaTeX typesetting. Every AI output was treated as an untrusted candidate draft and accepted only after cross-checking. Cross-family disagreements were resolved by re-deriving contested steps from first principles, and failed numerical runs (including inaccurate wide-trace floating-point solves) and overly broad claims (such as uniqueness or rank-one optimality) were explicitly surfaced or discarded during review. Bibliographic citations and external theorem numbers were checked against primary sources (published journal PDFs and public preprints), verifying external theorem hypotheses verbatim to prevent fabricated or mismatched citations.
+
+Agents directly executed Python verification scripts combining exact rational and symbolic arithmetic (tolerance $0$, with exact rational global-value enclosures of relative width below $10^{-48}$) alongside high-precision floating-point checks (up to 90 digits, tolerance $10^{-12}$ for primary checks and explicit failure reporting for ill-conditioned conic solves) across 97 benchmark case entries (94 distinct input triples, 138 conic solves, 638 exact assertions, and 120 high-precision assertions across dimensions up to $n = 8$), re-deriving load-bearing numbers from scratch on small and boundary cases as well as noncommuting and two-minimizer instances. No formal proof assistant was used for the proofs in this paper. All numerical checks and figures serve strictly as numerical evidence and not as a proof. The LaTeX manuscript, figures, symbol table, and cross-references were compiled and checked for clean typesetting and layout, with all companion code preserved in the public archive above. Internal AI review does not constitute journal peer review or formal certification; every theorem is proved under its stated hypotheses, and open questions remain marked as open.
+
+The human author directed and authorized the final release of this paper, stands behind every mathematical claim, citation, and any remaining error, and assumes full and sole scholarly responsibility.
+
+\appendix
+
+\section{Table of symbols}\label{app:symbols}
+
+Table~\ref{tab:symbols} lists the main notation used throughout the paper and where each symbol is first introduced.
+
+\begin{table}[hbp]
+\centering
+\caption{Symbols used throughout the paper.}
+\label{tab:symbols}
+\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{@{}p{0.24\linewidth}p{0.54\linewidth}p{0.16\linewidth}@{}}
+\toprule
+Symbol & Meaning & Where defined \\
+\midrule
+$A, B, b, n$ & Positive definite $n \times n$ matrices, nonzero linear vector, dimension & Section~\ref{sec:intro} \\
+$F(x), V, x_*$ & Quartic objective $(x^T A x)(x^T B x) + b^T x$, minimum value, minimizer & Section~\ref{sec:intro}, Lemma~\ref{lem:scalar} \\
+$C(t), s(t), M, t_*$ & Pencil $tA + B/t$, rational value $b^T C(t)^{-1} b$, maximum $M$, maximizer & Section~\ref{sec:scalar} \\
+$Q, \lambda_i, c_i, \beta$ & $A$-orthonormal eigenbasis, generalized eigenvalues, $Q^T b$, $b^T A^{-1} b$ & Section~\ref{sec:scalar} \\
+$\ell, h, T, S$ & Rational trace interval endpoints, $\tr(B^{-1} A)$, $\tr(A^{-1} B)$ & Section~\ref{sec:scalar} \\
+$D(t), N(t)$ & $\det(t^2 A + B)$ and $t\,b^T \adj(t^2 A + B) b$ & Section~\ref{sec:scalar} \\
+$H_n(y), K_{n-1}(y), \Lin$ & Hankel moment matrix, interval localizing matrix, Riesz functional & Section~\ref{sec:moments} \\
+$y, u, w, z$ & SDP variables ($y \in \R^{2n+1}$ moments; $u, w, z$ power-lift scalars) & Theorem~\ref{thm:main} \\
+$\nu, \mu, \mathcal{K}$ & Positive Borel measure on $[\ell, h]$, probability measure $D\,d\nu$, moment cone & Sections~\ref{sec:moments}--\ref{sec:sdp} \\
+$\gamma, P, R, v_j(t)$ & Dual SOS upper bound, PSD certificate matrices, monomial basis vector & Section~\ref{sec:example} \\
+$\alpha, \delta, \varepsilon, \tau, q, m$ & Auxiliary scalars, bit-length parameter, common denominator, entry count & Sections~\ref{sec:intro}--\ref{sec:sdp} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{Cen2026}
+X. Cen,
+\emph{Global minimization of a bi-quadratic function with a linear term},
+Mathematics 14 (2026), 3306, doi:10.3390/math14183306.
+
+\bibitem{JibeteanDeKlerk2006}
+D. Jibetean and E. de Klerk,
+\emph{Global optimization of rational functions: a semidefinite programming approach},
+Math. Program. Ser. A 106 (2006), 93--109, doi:10.1007/s10107-005-0589-0.
+
+\bibitem{LinSinnamon2011}
+M. Lin and G. Sinnamon,
+\emph{A condition for convexity of a product of positive definite quadratic forms},
+SIAM J. Matrix Anal. Appl. 32 (2011), 457--462, doi:10.1137/110821196.
+
+\bibitem{Xia2013}
+Y. Xia,
+\emph{A note on Legendre--Fenchel conjugate of the product of two positive-definite quadratic forms},
+J. Oper. Res. Soc. China 1 (2013), 333--338, doi:10.1007/s40305-013-0018-7.
+
+\bibitem{Xia2020}
+Y. Xia,
+\emph{A survey of hidden convex optimization},
+J. Oper. Res. Soc. China 8 (2020), 1--28, arXiv:1902.10921.
+
+\bibitem{Zhao2010}
+Y.-B. Zhao,
+\emph{The Legendre--Fenchel conjugate of the product of two positive-definite quadratic forms},
+SIAM J. Matrix Anal. Appl. 31 (2010), 1792--1811.
+
+\bibitem{MathBrainRepo}
+Y. Shmalo,
+\emph{Math Brain Public Repository},
+GitHub repository at commit 44fc2652c52c,
+\url{https://github.com/yspennstate/math-brain-public/tree/44fc2652c52c}, 2026.
+
+\bibitem{MathBrainPaper}
+Y. Shmalo,
+\emph{Math Brain},
+Zenodo, doi:10.5281/zenodo.24150837,
+\url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24}, 2026.
+
+\bibitem{BrainFramework}
+Y. Shmalo,
+\emph{Brain Framework Public Repository},
+GitHub repository at commit adfee1819ee9,
+\url{https://github.com/yspennstate/brain-framework-public/tree/adfee1819ee9}, 2026.
+
+\end{thebibliography}
+
+\end{document}
