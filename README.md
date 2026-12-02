@@ -1,6 +1,6 @@
 # A finite semidefinite formulation for a quadratic product with linear term
 
-**Author:** Yitzchak Shmalo (Einstein Institute of Mathematics, The Hebrew University of Jerusalem)
+**Author:** Yitzchak Shmalo (Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem)
 
 ## Summary
 For real symmetric positive definite matrices $A, B \in \mathbb{R}^{n \times n}$ and a nonzero vector $b \in \mathbb{R}^n$, we prove that the nonconvex quartic minimization problem
