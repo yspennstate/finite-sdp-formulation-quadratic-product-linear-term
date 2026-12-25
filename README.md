@@ -1,5 +1,7 @@
 # A finite semidefinite formulation for a quadratic product with linear term
 
+Zenodo: [doi:10.5281/zenodo.24714866](https://doi.org/10.5281/zenodo.24714866) (all versions).
+
 **Author:** Yitzchak Shmalo (Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem)
 
 ## Summary
